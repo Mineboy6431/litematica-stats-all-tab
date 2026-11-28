@@ -41,7 +41,7 @@ import java.util.Set;
 public final class AutoFiller {
     private static final int OPEN_DELAY_TICKS = 4;
     private static final int PENDING_TIMEOUT_TICKS = 40;
-    private static final int JOB_TIMEOUT_TICKS = 100;
+    private static final int JOB_TIMEOUT_TICKS = 400;
     private static final int SYNC_DELAY_TICKS = 3;
 
     private static BlockPos pendingPos;

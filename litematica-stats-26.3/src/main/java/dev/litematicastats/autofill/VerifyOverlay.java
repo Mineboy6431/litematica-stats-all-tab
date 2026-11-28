@@ -58,14 +58,41 @@ final class VerifyOverlay {
             Slot slot = menu.getSlot(i);
             ItemStack want = wanted.get(i);
             ItemStack have = slot.getItem();
-            boolean same = want.isEmpty()
-                    ? have.isEmpty()
-                    : ItemStack.isSameItemSameComponents(want, have) && want.getCount() == have.getCount();
-            if (!same) {
+            if (!matches(want, have)) {
                 wrong = true;
                 if (config.verifyOverlay()) {
                     graphics.fill(left + slot.x, top + slot.y, left + slot.x + 16, top + slot.y + 16, color);
                 }
+            }
+        }
+        VerifiedContainers.record(pos, SchematicContainers.partnerPos(pos, size), wrong);
+    }
+
+    private static boolean matches(ItemStack want, ItemStack have) {
+        return want.isEmpty()
+                ? have.isEmpty()
+                : ItemStack.isSameItemSameComponents(want, have) && want.getCount() == have.getCount();
+    }
+
+    /**
+     * Compares the opened container with the schematic right now and remembers the result. Used when the
+     * auto-fill finishes, because the last rendered frame can still show the container half filled.
+     */
+    static void verifyNow(LocalPlayer player, BlockPos pos) {
+        AbstractContainerMenu menu = player.containerMenu;
+        if (menu == player.inventoryMenu || pos == null) {
+            return;
+        }
+        int size = menu.slots.size() - 36;
+        List<ItemStack> wanted = SchematicContainers.contentsForMenu(pos, size);
+        if (wanted == null) {
+            return;
+        }
+        boolean wrong = false;
+        for (int i = 0; i < size && i < wanted.size(); i++) {
+            if (!matches(wanted.get(i), menu.getSlot(i).getItem())) {
+                wrong = true;
+                break;
             }
         }
         VerifiedContainers.record(pos, SchematicContainers.partnerPos(pos, size), wrong);

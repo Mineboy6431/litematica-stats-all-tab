@@ -35,8 +35,8 @@ public final class Configs implements IConfigHandler {
             "Fills containers when you place them according to the schematic.\n"
                     + "Creative: the placed item carries the stored items. Survival: the items are moved from your inventory.",
             "Auto-fill containers");
-    public static final ConfigInteger CLICKS_PER_TICK = new ConfigInteger("clicksPerTick", 2, 1, 10,
-            "Inventory clicks sent per tick while auto-filling in survival. Lower values are safer on servers.",
+    public static final ConfigInteger CLICKS_PER_TICK = new ConfigInteger("clicksPerTick", 2, 1, 120,
+            "Inventory clicks sent per tick while auto-filling in survival. Higher values fill faster, but servers may kick or flag you for too many packets.",
             "Auto-fill clicks per tick");
     public static final ConfigBoolean VERIFY_OVERLAY = new ConfigBoolean("verifyOverlay", true,
             "Tints the slots of an opened container that differ from the schematic.",

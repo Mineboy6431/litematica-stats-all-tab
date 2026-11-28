@@ -64,7 +64,7 @@ public final class StatsConfig {
                     config.applyMismatchColor(json.get("mismatchColor").getAsString());
                 }
                 if (json.has("clicksPerTick")) {
-                    config.clicksPerTick = Math.max(1, Math.min(10, json.get("clicksPerTick").getAsInt()));
+                    config.clicksPerTick = Math.max(1, Math.min(120, json.get("clicksPerTick").getAsInt()));
                 }
             } else {
                 JsonObject json = new JsonObject();

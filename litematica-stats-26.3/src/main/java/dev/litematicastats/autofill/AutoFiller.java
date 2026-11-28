@@ -41,7 +41,7 @@ import java.util.Set;
 public final class AutoFiller {
     private static final int OPEN_DELAY_TICKS = 4;
     private static final int PENDING_TIMEOUT_TICKS = 40;
-    private static final int JOB_TIMEOUT_TICKS = 100;
+    private static final int JOB_TIMEOUT_TICKS = 400;
     private static final int SYNC_DELAY_TICKS = 3;
 
     private static BlockPos pendingPos;
@@ -299,6 +299,9 @@ public final class AutoFiller {
     private static void finish(LocalPlayer player) {
         Job current = job;
         job = null;
+        if (current != null) {
+            VerifyOverlay.verifyNow(player, current.pos);
+        }
         player.closeContainer();
         if (current != null && !current.failed.isEmpty()) {
             Messages.send(player, Component.literal(
@@ -307,8 +310,12 @@ public final class AutoFiller {
     }
 
     private static void abort(LocalPlayer player) {
+        Job aborted = job;
         job = null;
         if (player.containerMenu != player.inventoryMenu) {
+            if (aborted != null) {
+                VerifyOverlay.verifyNow(player, aborted.pos);
+            }
             player.closeContainer();
         }
     }
