@@ -3,14 +3,16 @@
 	"id": "litematica-stats-all",
 	"version": "${version}",
 	"name": "Litematica Stats (All Tab)",
-	"description": "Fork of Litematica Stats by OC0v0: adds an All tab that combines blocks, entities and container contents in one list.",
+	"description": "Fork of Litematica Stats by OC0v0: adds an All tab, crafting and raw materials tabs, item replacement in all containers, container auto-fill and a check of opened containers against the schematic.",
 	"authors": [
 		"OClock0v0"
 	],
 	"license": "MIT",
 	"icon": "assets/litematicastats/icon.png",
 	"contact": {
-		"sources": "https://github.com/OC0v0/litematica-stats"
+		"homepage": "https://github.com/Mineboy6431/litematica-stats-all-tab",
+		"sources": "https://github.com/Mineboy6431/litematica-stats-all-tab",
+		"issues": "https://github.com/Mineboy6431/litematica-stats-all-tab/issues"
 	},
 	"environment": "client",
 	"mixins": [
@@ -29,5 +31,16 @@
 		"client": [
 			"dev.litematicastats.LitematicaStatsAll"
 		]
+	},
+	"contributors": [
+		"Mineboy6431 (fork)"
+	],
+	"custom": {
+		"modmenu": {
+			"links": {
+				"litematica-stats.modmenu.discord": "https://discord.gg/ys7dvtrkbx",
+				"litematica-stats.modmenu.original": "https://www.curseforge.com/minecraft/mc-mods/litematica-stats"
+			}
+		}
 	}
 }

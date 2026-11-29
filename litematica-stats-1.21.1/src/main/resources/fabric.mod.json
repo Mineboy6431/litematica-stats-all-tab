@@ -10,7 +10,9 @@
 	"license": "MIT",
 	"icon": "assets/litematicastats/icon.png",
 	"contact": {
-		"sources": "https://github.com/OC0v0/litematica-stats"
+		"homepage": "https://github.com/Mineboy6431/litematica-stats-all-tab",
+		"sources": "https://github.com/Mineboy6431/litematica-stats-all-tab",
+		"issues": "https://github.com/Mineboy6431/litematica-stats-all-tab/issues"
 	},
 	"environment": "client",
 	"mixins": [
@@ -23,5 +25,16 @@
 	},
 	"breaks": {
 		"litematica-stats": "*"
+	},
+	"contributors": [
+		"Mineboy6431 (fork)"
+	],
+	"custom": {
+		"modmenu": {
+			"links": {
+				"litematica-stats.modmenu.discord": "https://discord.gg/ys7dvtrkbx",
+				"litematica-stats.modmenu.original": "https://www.curseforge.com/minecraft/mc-mods/litematica-stats"
+			}
+		}
 	}
 }

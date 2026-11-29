@@ -34,5 +34,7 @@
 	"litematica-stats.gui.section.blocks": "Blocks (%s types, %s total)",
 	"litematica-stats.gui.section.entities": "Entities (%s types, %s total, not counted in materials)",
 	"litematica-stats.gui.section.contents": "Container Contents (%s item types, %s total)",
-	"litematica-stats.gui.label.total_all": "Blocks: %s types / Entities: %s / Container items: %s"
+	"litematica-stats.gui.label.total_all": "Blocks: %s types / Entities: %s / Container items: %s",
+	"litematica-stats.modmenu.discord": "Discord",
+	"litematica-stats.modmenu.original": "Original mod (CurseForge)"
 }

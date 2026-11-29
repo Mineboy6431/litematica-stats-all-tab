@@ -128,13 +128,30 @@ jobs:
             fi
           done
 
+      - name: Prepare Mod Menu integration
+        env:
+          MCV: ${{ matrix.mc }}
+        run: |
+          set +e
+          if [ -f src/main/java/dev/litematicastats/ModMenuIntegration.java ]; then
+            ver=$(curl -fsSL --retry 5 --retry-delay 4 --retry-all-errors -A "github-actions-build" --get "https://api.modrinth.com/v2/project/modmenu/version" --data-urlencode "game_versions=[\"$MCV\"]" --data-urlencode 'loaders=["fabric"]' | jq -r '.[0].version_number // empty')
+            if [ -n "$ver" ]; then
+              echo "MODMENU_ARG=-Pmodmenu_version=$ver" >> "$GITHUB_ENV"
+              echo "Mod Menu $ver"
+            else
+              echo "::notice::No Mod Menu build for Minecraft $MCV - building without the Mod Menu entry"
+              rm src/main/java/dev/litematicastats/ModMenuIntegration.java
+              jq 'del(.entrypoints.modmenu)' src/main/resources/fabric.mod.json > "$RUNNER_TEMP/fmj.json" && cp "$RUNNER_TEMP/fmj.json" src/main/resources/fabric.mod.json
+            fi
+          fi
+
       - name: Build
         run: |
           chmod +x gradlew
           set +e
           attempt=1
           while true; do
-            ./gradlew build --console=plain -Dorg.gradle.internal.http.connectionTimeout=120000 -Dorg.gradle.internal.http.socketTimeout=120000 -Dorg.gradle.internal.repository.max.retries=6 -Dorg.gradle.internal.repository.initial.backoff=2000 2>&1 | tee "$RUNNER_TEMP/build.log"
+            ./gradlew build --console=plain $MODMENU_ARG -Dorg.gradle.internal.http.connectionTimeout=120000 -Dorg.gradle.internal.http.socketTimeout=120000 -Dorg.gradle.internal.repository.max.retries=6 -Dorg.gradle.internal.repository.initial.backoff=2000 2>&1 | tee "$RUNNER_TEMP/build.log"
             status=${PIPESTATUS[0]}
             if [ "$status" -ne 0 ] && [ "$attempt" -lt 3 ] && grep -qE "Could not GET|Could not resolve all (files|artifacts)|Read timed out|Connection reset|Connect timed out" "$RUNNER_TEMP/build.log"; then
               echo "Network problem while resolving dependencies, retrying ($attempt/3)"
@@ -348,6 +365,24 @@ jobs:
           ADAPT: ${{ matrix.adapt }}
         run: python3 "$GITHUB_WORKSPACE/.github/adapt/adapt.py" "$ADAPT"
 
+      - name: Prepare Mod Menu integration
+        if: ${{ env.SKIP != 'true' }}
+        env:
+          MCV: ${{ matrix.mc }}
+        run: |
+          set +e
+          if [ -f src/main/java/dev/litematicastats/ModMenuIntegration.java ]; then
+            ver=$(curl -fsSL --retry 5 --retry-delay 4 --retry-all-errors -A "github-actions-build" --get "https://api.modrinth.com/v2/project/modmenu/version" --data-urlencode "game_versions=[\"$MCV\"]" --data-urlencode 'loaders=["fabric"]' | jq -r '.[0].version_number // empty')
+            if [ -n "$ver" ]; then
+              echo "MODMENU_ARG=-Pmodmenu_version=$ver" >> "$GITHUB_ENV"
+              echo "Mod Menu $ver"
+            else
+              echo "::notice::No Mod Menu build for Minecraft $MCV - building without the Mod Menu entry"
+              rm src/main/java/dev/litematicastats/ModMenuIntegration.java
+              jq 'del(.entrypoints.modmenu)' src/main/resources/fabric.mod.json > "$RUNNER_TEMP/fmj.json" && cp "$RUNNER_TEMP/fmj.json" src/main/resources/fabric.mod.json
+            fi
+          fi
+
       - name: Build
         if: ${{ env.SKIP != 'true' }}
         run: |
@@ -355,7 +390,7 @@ jobs:
           set +e
           attempt=1
           while true; do
-            ./gradlew build --console=plain -Dorg.gradle.internal.http.connectionTimeout=120000 -Dorg.gradle.internal.http.socketTimeout=120000 -Dorg.gradle.internal.repository.max.retries=6 -Dorg.gradle.internal.repository.initial.backoff=2000 \
+            ./gradlew build --console=plain $MODMENU_ARG -Dorg.gradle.internal.http.connectionTimeout=120000 -Dorg.gradle.internal.http.socketTimeout=120000 -Dorg.gradle.internal.repository.max.retries=6 -Dorg.gradle.internal.repository.initial.backoff=2000 \
               -Pminecraft_version="$MC" \
               -Pfabric_api_version="$FABRIC_API" \
               -Parchives_base_name="litematica-stats-all-$MC" 2>&1 | tee "$RUNNER_TEMP/build.log"

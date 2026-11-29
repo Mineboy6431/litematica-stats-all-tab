@@ -50,5 +50,7 @@
 	"litematica-stats.gui.label.column.crafts": "合成次数",
 	"litematica-stats.gui.label.column.produced": "产出",
 	"litematica-stats.gui.label.total_crafting": "合成步骤：%s 种物品需要合成，共 %s 次",
-	"litematica-stats.gui.label.total_raw": "原材料：%s 种，共 %s 个"
+	"litematica-stats.gui.label.total_raw": "原材料：%s 种，共 %s 个",
+	"litematica-stats.modmenu.discord": "Discord",
+	"litematica-stats.modmenu.original": "原版模组（CurseForge）"
 }

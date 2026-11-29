@@ -55,7 +55,8 @@ and storage blocks are crafted from the ingots. Smelting and stonecutting are no
 
 ### Settings
 
-- **26.1, 26.2, 26.3:** the **Settings** button at the top right of the material list opens a configuration screen
+- **26.1, 26.2, 26.3:** the **Settings** button at the top right of the material list, or the config button of
+  Mod Menu, opens a configuration screen
   built like Litematica's own (replace hotkey, auto-fill mode, clicks per tick, slot highlight, world markers and the
   mismatch color, default black at 50% opacity). The settings are stored in `config/litematica-stats-all.json`.
 - **1.21.11:** edit `config/litematica-stats-all.json` by hand (`replaceHotkey`, `autoFill`, `clicksPerTick`,
@@ -153,3 +154,8 @@ The remapped jar is copied to `../output/` automatically.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+### Links
+
+Discord: https://discord.gg/ys7dvtrkbx - Source and issues: https://github.com/Mineboy6431/litematica-stats-all-tab -
+Original mod: https://www.curseforge.com/minecraft/mc-mods/litematica-stats. The links are also shown in Mod Menu.

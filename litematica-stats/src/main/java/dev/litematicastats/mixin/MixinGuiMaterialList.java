@@ -402,6 +402,7 @@ public abstract class MixinGuiMaterialList extends GuiListBase<MaterialListEntry
             this.litematicastats$message("litematica-stats.message.replace.none", from.getHoverName().getString());
             return;
         }
+        dev.litematicastats.data.SchematicRefresh.rebuild(schematic);
         this.litematicastats$session = new StatsSession(schematic);
         this.setStatsTab(this.litematicastats$tab);
         this.litematicastats$message("litematica-stats.message.replace.done", result.stacks(),

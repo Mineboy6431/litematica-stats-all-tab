@@ -56,5 +56,7 @@
 	"litematica-stats.gui.label.column.crafts": "Crafts",
 	"litematica-stats.gui.label.column.produced": "Produced",
 	"litematica-stats.gui.label.total_crafting": "Crafting steps: %s items to craft, %s crafts in total",
-	"litematica-stats.gui.label.total_raw": "Raw materials: %s types, %s items in total"
+	"litematica-stats.gui.label.total_raw": "Raw materials: %s types, %s items in total",
+	"litematica-stats.modmenu.discord": "Discord",
+	"litematica-stats.modmenu.original": "Original mod (CurseForge)"
 }
