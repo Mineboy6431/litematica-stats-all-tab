@@ -18,6 +18,10 @@ public class StatsEntry {
     public final int count;
     public int available;
     public int missing;
+    /** True for rows that are not stored container items (block materials, crafting plan rows). */
+    public boolean isBlock;
+    /** Row of the crafting steps tab: the missing column holds the number of crafts and is not colored. */
+    public boolean planRow;
     @Nullable
     public final String categoryKey;
     @Nullable

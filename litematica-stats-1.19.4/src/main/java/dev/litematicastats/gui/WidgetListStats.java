@@ -71,6 +71,8 @@ public class WidgetListStats extends WidgetListBase<StatsEntry, WidgetStatsEntry
 
         boolean wantsHeader = this.host.getStatsTab() == StatsTab.ENTITIES
                 || this.host.getStatsTab() == StatsTab.ALL
+                || this.host.getStatsTab() == StatsTab.CRAFTING
+                || this.host.getStatsTab() == StatsTab.RAW
                 || (this.host.getStatsTab() == StatsTab.CONTENTS && this.host.isAggregateItems());
         boolean hasHeader = wantsHeader && this.browserEntryHeight <= usable;
         int headerHeight = hasHeader ? this.browserEntryHeight : 0;
@@ -144,6 +146,8 @@ public class WidgetListStats extends WidgetListBase<StatsEntry, WidgetStatsEntry
 
     @Override
     public void drawContents(PoseStack ctx, int mouseX, int mouseY, float partialTicks) {
+        this.lastMouseX = mouseX;
+        this.lastMouseY = mouseY;
         WidgetBase hovered = null;
         int scrollbarHeight = this.browserHeight - this.browserEntriesOffsetY - 8;
         int totalHeight = Math.max(this.contentTotalHeight, scrollbarHeight);
@@ -184,6 +188,30 @@ public class WidgetListStats extends WidgetListBase<StatsEntry, WidgetStatsEntry
             hovered = this.widgetSearchBar;
         }
         this.hoveredWidget = hovered;
+    }
+
+    private int lastMouseX;
+    private int lastMouseY;
+
+    @Override
+    public boolean onKeyTyped(int keyCode, int scanCode, int modifiers) {
+        if (dev.litematicastats.config.StatsConfig.get().isReplaceHotkey(keyCode, modifiers)) {
+            if (this.hoveredWidget instanceof WidgetStatsEntry widget) {
+                StatsEntry row = widget.getStatsEntry();
+                if (row.kind == StatsEntry.Kind.ITEM && row.isBlock) {
+                    fi.dy.masa.malilib.util.InfoUtils.showGuiMessage(fi.dy.masa.malilib.gui.Message.MessageType.INFO, "litematica-stats.message.replace.block_row");
+                    return true;
+                }
+                net.minecraft.world.item.ItemStack stack = widget.getHoveredItem(this.lastMouseX, this.lastMouseY);
+                if (stack != null && !stack.isEmpty()) {
+                    this.host.replaceItemInSchematic(stack);
+                    return true;
+                }
+            }
+            fi.dy.masa.malilib.util.InfoUtils.showGuiMessage(fi.dy.masa.malilib.gui.Message.MessageType.INFO, "litematica-stats.message.replace.no_item");
+            return true;
+        }
+        return super.onKeyTyped(keyCode, scanCode, modifiers);
     }
 
     @Override
@@ -241,6 +269,8 @@ public class WidgetListStats extends WidgetListBase<StatsEntry, WidgetStatsEntry
     protected WidgetStatsEntry createHeaderWidget(int x, int y, int listIndexStart, int usableHeight, int usedHeight) {
         boolean wantsHeader = this.host.getStatsTab() == StatsTab.ENTITIES
                 || this.host.getStatsTab() == StatsTab.ALL
+                || this.host.getStatsTab() == StatsTab.CRAFTING
+                || this.host.getStatsTab() == StatsTab.RAW
                 || (this.host.getStatsTab() == StatsTab.CONTENTS && this.host.isAggregateItems());
         if (!wantsHeader) {
             return null;

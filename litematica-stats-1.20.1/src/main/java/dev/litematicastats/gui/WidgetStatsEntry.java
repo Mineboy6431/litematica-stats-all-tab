@@ -27,6 +27,28 @@ public class WidgetStatsEntry extends WidgetListEntrySortable<StatsEntry> {
     private final StatsHost host;
     private final WidgetListStats listWidget;
     private final StatsEntry entry;
+
+    public StatsEntry getStatsEntry() {
+        return this.entry;
+    }
+
+    /** The item under the mouse: the row's item, or the slot that is hovered in a container card. */
+    @Nullable
+    public net.minecraft.world.item.ItemStack getHoveredItem(int mouseX, int mouseY) {
+        switch (this.entry.kind) {
+            case ITEM:
+                return this.entry.stack;
+            case STRIP:
+                ContainerInfo card = this.getCardAt(mouseX, mouseY);
+                if (card == null) {
+                    return null;
+                }
+                ContainerInfo.SlotStack slot = this.getSlotAt(card, mouseX, mouseY);
+                return slot == null ? null : slot.stack();
+            default:
+                return null;
+        }
+    }
     private final boolean isOdd;
     private String displayText;
     private String countText;
@@ -68,6 +90,15 @@ public class WidgetStatsEntry extends WidgetListEntrySortable<StatsEntry> {
             int btnWidth = (ignored ? StatsSession.ignoredLabelWidth() : StatsSession.ignoreLabelWidth()) + 10;
             ButtonGeneric button = new ButtonGeneric(x + width - btnWidth - 4, y + 4, btnWidth, 14, label);
             this.addButton(button, (btn, mouseButton) -> host.toggleCategoryIgnored(entry.categoryKey));
+        } else if (entry.kind == StatsEntry.Kind.ITEM && !entry.isBlock && entry.stack != null) {
+            String label = StringUtils.translate("litematica-stats.gui.button.replace");
+            int btnWidth = this.getStringWidth(label) + 10;
+            int buttonX = this.isAggregateItemView()
+                    ? Math.min(this.getColumnPosX(4), x + width - btnWidth - 4)
+                    : x + width - 60 - btnWidth - 8;
+            ButtonGeneric button = new ButtonGeneric(buttonX, y + 2, btnWidth, 14, label,
+                    StringUtils.translate("litematica-stats.gui.button.replace.hover"));
+            this.addButton(button, (btn, mouseButton) -> host.replaceItemInSchematic(entry.stack));
         }
 
         // 文本与测宽只在构建时计算一次，渲染时直接复用，避免每帧翻译与字体测量。
@@ -90,7 +121,7 @@ public class WidgetStatsEntry extends WidgetListEntrySortable<StatsEntry> {
                 this.displayText = this.truncate(this.itemDisplayName(entry.stack), countX - textX - 8);
                 if (aggregate) {
                     this.countText = String.valueOf(entry.count);
-                    this.missingText = entry.missing > 0
+                    this.missingText = entry.missing > 0 && !entry.planRow
                             ? GuiBase.TXT_RED + entry.missing + GuiBase.TXT_RST : String.valueOf(entry.missing);
                     this.availableText = String.valueOf(entry.available);
                 } else {
@@ -107,9 +138,11 @@ public class WidgetStatsEntry extends WidgetListEntrySortable<StatsEntry> {
             case HEADER -> {
                 String firstColumn = this.isAggregateItemView() && this.host.getStatsTab() != StatsTab.ALL ? "litematica-stats.gui.label.column.item" : "litematica-stats.gui.label.column.name";
                 this.headerFirst = GuiBase.TXT_BOLD + StringUtils.translate(firstColumn) + GuiBase.TXT_RST;
-                this.headerSecond = GuiBase.TXT_BOLD + StringUtils.translate("litematica-stats.gui.label.column.total") + GuiBase.TXT_RST;
-                this.headerThird = GuiBase.TXT_BOLD + StringUtils.translate("litematica-stats.gui.label.column.missing") + GuiBase.TXT_RST;
-                this.headerFourth = GuiBase.TXT_BOLD + StringUtils.translate("litematica-stats.gui.label.column.available") + GuiBase.TXT_RST;
+                boolean craftingTab = this.host.getStatsTab() == StatsTab.CRAFTING;
+                boolean planTab = craftingTab || this.host.getStatsTab() == StatsTab.RAW;
+                this.headerSecond = GuiBase.TXT_BOLD + StringUtils.translate(planTab ? "litematica-stats.gui.label.column.needed" : "litematica-stats.gui.label.column.total") + GuiBase.TXT_RST;
+                this.headerThird = GuiBase.TXT_BOLD + StringUtils.translate(craftingTab ? "litematica-stats.gui.label.column.crafts" : "litematica-stats.gui.label.column.missing") + GuiBase.TXT_RST;
+                this.headerFourth = GuiBase.TXT_BOLD + StringUtils.translate(craftingTab ? "litematica-stats.gui.label.column.produced" : "litematica-stats.gui.label.column.available") + GuiBase.TXT_RST;
             }
             case STRIP -> {
                 this.cards = new ArrayList<>(entry.stripContainers.size());
@@ -156,11 +189,15 @@ public class WidgetStatsEntry extends WidgetListEntrySortable<StatsEntry> {
     private boolean hasCountColumn() {
         return this.host.getStatsTab() == StatsTab.ENTITIES
                 || this.host.getStatsTab() == StatsTab.ALL
+                || this.host.getStatsTab() == StatsTab.CRAFTING
+                || this.host.getStatsTab() == StatsTab.RAW
                 || (this.host.getStatsTab() == StatsTab.CONTENTS && this.host.isAggregateItems());
     }
 
     private boolean isAggregateItemView() {
         return this.host.getStatsTab() == StatsTab.ALL
+                || this.host.getStatsTab() == StatsTab.CRAFTING
+                || this.host.getStatsTab() == StatsTab.RAW
                 || (this.host.getStatsTab() == StatsTab.CONTENTS && this.host.isAggregateItems());
     }
 
@@ -191,7 +228,8 @@ public class WidgetStatsEntry extends WidgetListEntrySortable<StatsEntry> {
 
     @Override
     protected int getColumnPosX(int column) {
-        int nameWidth = this.host.getStatsTab() == StatsTab.ALL
+        int nameWidth = (this.host.getStatsTab() == StatsTab.ALL || this.host.getStatsTab() == StatsTab.CRAFTING
+                || this.host.getStatsTab() == StatsTab.RAW)
                 ? this.host.getMaxAllNameWidth()
                 : (this.isAggregateItemView() ? this.host.getMaxAggregateItemNameWidth() : this.host.getMaxEntityNameWidth());
         int countWidth = Math.max(this.host.getMaxEntityCountWidth(), 70);

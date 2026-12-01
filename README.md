@@ -9,7 +9,7 @@ The All tab is available in every version port of this repository
 it replaces the original mod and must not be installed together with it.
 The GitHub Actions workflow *Build all versions* builds every port and attaches the jars as artifacts.
 
-### Replace an item in all containers (1.21.11, 26.1, 26.2, 26.3)
+### Replace an item in all containers (1.18 - 1.21.4, 1.21.11, 26.1 - 26.3)
 
 In the **All** and **Contents** lists you can replace an item type in every container of the loaded schematic at
 once: hold the new item in your main hand and either click the **Replace** button at the right end of an item row, or
@@ -39,7 +39,7 @@ you open can be checked, because the game does not send the contents of closed c
 In 26.1, 26.2 and 26.3 a container that you opened and that had wrong contents is also marked with a box in the world,
 until you open it again with correct contents or leave the world.
 
-### Crafting and Raw materials tabs (1.21.11, 26.1, 26.2, 26.3)
+### Crafting and Raw materials tabs (1.18 - 1.21.4, 1.21.11, 26.1 - 26.3)
 
 Two more tabs show what you need to craft everything the schematic needs (block materials and the items stored in
 containers):

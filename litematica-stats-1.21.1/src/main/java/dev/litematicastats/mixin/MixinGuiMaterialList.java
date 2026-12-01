@@ -19,6 +19,7 @@ import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.gui.widgets.WidgetListBase;
 import fi.dy.masa.malilib.util.StringUtils;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -109,6 +110,12 @@ public abstract class MixinGuiMaterialList extends GuiListBase<MaterialListEntry
                     this.litematicastats$buildBlockRows().size(), this.litematicastats$session.getEntityTotal(),
                     this.litematicastats$session.getVisibleItemTotal());
         }
+        if (this.litematicastats$tab == StatsTab.CRAFTING || this.litematicastats$tab == StatsTab.RAW) {
+            dev.litematicastats.crafting.PlanRows.Result plan = this.litematicastats$plan();
+            return StringUtils.translate(this.litematicastats$tab == StatsTab.CRAFTING
+                            ? "litematica-stats.gui.label.total_crafting" : "litematica-stats.gui.label.total_raw",
+                    plan.primaryTotal(), plan.secondaryTotal());
+        }
         if (this.litematicastats$tab == StatsTab.ENTITIES) {
             return StringUtils.translate("litematica-stats.gui.label.total_entities", this.litematicastats$session.getEntityTotal());
         }
@@ -139,6 +146,67 @@ public abstract class MixinGuiMaterialList extends GuiListBase<MaterialListEntry
         this.initGui();
     }
 
+    /** Crafting steps or raw materials for everything the schematic needs: block materials and container items. */
+    @Unique
+    private dev.litematicastats.crafting.PlanRows.Result litematicastats$plan() {
+        java.util.Map<String, Integer> needs = new java.util.LinkedHashMap<>();
+        for (StatsEntry row : this.litematicastats$buildBlockRows()) {
+            needs.merge(BuiltInRegistries.ITEM.getKey(row.stack.getItem()).toString(), row.count, Integer::sum);
+        }
+        if (this.litematicastats$session != null) {
+            for (StatsEntry row : this.litematicastats$session.getContainerItemRows()) {
+                needs.merge(BuiltInRegistries.ITEM.getKey(row.stack.getItem()).toString(), row.count, Integer::sum);
+            }
+        }
+        dev.litematicastats.crafting.PlanRows.Result result = this.litematicastats$tab == StatsTab.CRAFTING
+                ? dev.litematicastats.crafting.PlanRows.crafting(needs)
+                : dev.litematicastats.crafting.PlanRows.raw(needs, this.litematicastats$session.getInventoryTotals());
+        if (this.litematicastats$session != null) {
+            this.litematicastats$session.setExtraNameWidth(result.nameWidth());
+        }
+        return result;
+    }
+
+    @Override
+    @Unique
+    public void replaceItemInSchematic(net.minecraft.world.item.ItemStack from) {
+        net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player == null || this.litematicastats$session == null) {
+            return;
+        }
+        net.minecraft.world.item.ItemStack to = player.getMainHandItem();
+        if (to.isEmpty()) {
+            this.litematicastats$message("litematica-stats.message.replace.no_hand");
+            return;
+        }
+        if (to.getItem() == from.getItem()) {
+            this.litematicastats$message("litematica-stats.message.replace.same_item");
+            return;
+        }
+        LitematicaSchematic schematic = this.litematicastats$resolveSchematic();
+        if (schematic == null) {
+            return;
+        }
+        String fromId = BuiltInRegistries.ITEM.getKey(from.getItem()).toString();
+        String toId = BuiltInRegistries.ITEM.getKey(to.getItem()).toString();
+        dev.litematicastats.data.ItemReplacer.Result result =
+                dev.litematicastats.data.ItemReplacer.replace(schematic, fromId, toId, to.getMaxStackSize());
+        if (result.stacks() == 0) {
+            this.litematicastats$message("litematica-stats.message.replace.none", from.getHoverName().getString());
+            return;
+        }
+        dev.litematicastats.data.SchematicRefresh.rebuild(schematic);
+        this.litematicastats$session = new StatsSession(schematic);
+        this.setStatsTab(this.litematicastats$tab);
+        this.litematicastats$message("litematica-stats.message.replace.done", result.stacks(),
+                from.getHoverName().getString(), to.getHoverName().getString(), result.containers());
+    }
+
+    @Unique
+    private void litematicastats$message(String key, Object... args) {
+        fi.dy.masa.malilib.util.InfoUtils.showGuiMessage(fi.dy.masa.malilib.gui.Message.MessageType.INFO, key, args);
+    }
+
     @Unique
     private List<StatsEntry> litematicastats$buildBlockRows() {
         List<StatsEntry> rows = new ArrayList<>();
@@ -150,6 +218,7 @@ public abstract class MixinGuiMaterialList extends GuiListBase<MaterialListEntry
             StatsEntry row = StatsEntry.item(entry.getStack().copy(), entry.getCountTotal());
             row.available = entry.getCountAvailable();
             row.missing = entry.getCountMissing();
+            row.isBlock = true;
             rows.add(row);
         }
         return rows;
@@ -183,6 +252,9 @@ public abstract class MixinGuiMaterialList extends GuiListBase<MaterialListEntry
         }
         if (this.litematicastats$tab == StatsTab.ALL) {
             return this.litematicastats$session.buildAllRows(this.litematicastats$buildBlockRows());
+        }
+        if (this.litematicastats$tab == StatsTab.CRAFTING || this.litematicastats$tab == StatsTab.RAW) {
+            return this.litematicastats$plan().rows();
         }
         return this.litematicastats$session.buildRows(this.litematicastats$tab);
     }
