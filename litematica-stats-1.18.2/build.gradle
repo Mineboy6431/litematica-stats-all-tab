@@ -11,6 +11,14 @@ base {
 
 repositories {
 	mavenCentral()
+	// Mod Menu is only needed to compile the config button entry; it is not bundled.
+	maven {
+		name = "Modrinth"
+		url = "https://api.modrinth.com/maven"
+		content {
+			includeGroup "maven.modrinth"
+		}
+	}
 }
 
 dependencies {
@@ -26,6 +34,10 @@ dependencies {
 
 	// Needed by malilib at runtime in the dev environment only.
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	if (project.hasProperty("modmenu_version")) {
+		modCompileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
+	}
 
 	compileOnly "com.google.code.findbugs:jsr305:3.0.2"
 }

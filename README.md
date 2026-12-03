@@ -18,7 +18,7 @@ item in all chests, barrels, shulker boxes (also inside shulker boxes and bundle
 held item; slots and counts are kept (the count is capped at the new item's maximum stack size). The change applies to
 the loaded schematic in memory, until it is reloaded from disk. Messages appear at the bottom of the list.
 
-### Fill containers when they are placed (1.21.11, 26.1, 26.2, 26.3)
+### Fill containers when they are placed (1.18 - 1.21.4, 1.21.11, 26.1 - 26.3)
 
 When you place a container block that the loaded schematic contains with items, the stored items are put in
 automatically:
@@ -30,7 +30,7 @@ automatically:
 
 Some servers do not allow automated inventory clicks; set the auto-fill option to `Off` or `Creative only` there.
 
-### Highlight missing or wrong items in a container (1.21.11, 26.1, 26.2, 26.3)
+### Highlight missing or wrong items in a container (1.18 - 1.21.4, 1.21.11, 26.1 - 26.3)
 
 When you open a chest, barrel, shulker box, hopper, dispenser or dropper that is part of the loaded schematic, every
 slot whose items differ from the schematic (missing, wrong or extra item, or a wrong count) is tinted. Only containers
@@ -55,12 +55,13 @@ and storage blocks are crafted from the ingots. Smelting and stonecutting are no
 
 ### Settings
 
-- **26.1, 26.2, 26.3:** the **Settings** button at the top right of the material list, or the config button of
-  Mod Menu, opens a configuration screen
-  built like Litematica's own (replace hotkey, auto-fill mode, clicks per tick, slot highlight, world markers and the
-  mismatch color, default black at 50% opacity). The settings are stored in `config/litematica-stats-all.json`.
-- **1.21.11:** edit `config/litematica-stats-all.json` by hand (`replaceHotkey`, `autoFill`, `clicksPerTick`,
-  `verifyOverlay`, `mismatchColor`).
+The **Settings** button at the top right of the material list, or the config button of Mod Menu, opens a configuration
+screen built like Litematica's own (replace hotkey, auto-fill mode, clicks per tick, slot highlight and the mismatch
+color, default black at 50% opacity; in 26.1 - 26.3 also the world markers). The settings are stored in
+`config/litematica-stats-all.json`.
+
+In 26.1, 26.2 and 26.3 a container that you opened and that had wrong contents is also marked with a box in the world,
+until you open it again with correct contents or leave the world.
 
 ### Additional Minecraft versions
 

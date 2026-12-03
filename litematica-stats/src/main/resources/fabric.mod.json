@@ -30,6 +30,9 @@
 	"entrypoints": {
 		"client": [
 			"dev.litematicastats.LitematicaStatsAll"
+		],
+		"modmenu": [
+			"dev.litematicastats.ModMenuIntegration"
 		]
 	},
 	"contributors": [

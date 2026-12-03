@@ -21,7 +21,8 @@
 	"depends": {
 		"minecraft": "1.19.4",
 		"litematica": "*",
-		"malilib": "*"
+		"malilib": "*",
+		"fabric-api": "*"
 	},
 	"breaks": {
 		"litematica-stats": "*"
@@ -36,5 +37,13 @@
 				"litematica-stats.modmenu.original": "https://www.curseforge.com/minecraft/mc-mods/litematica-stats"
 			}
 		}
+	},
+	"entrypoints": {
+		"client": [
+			"dev.litematicastats.LitematicaStatsAll"
+		],
+		"modmenu": [
+			"dev.litematicastats.ModMenuIntegration"
+		]
 	}
 }

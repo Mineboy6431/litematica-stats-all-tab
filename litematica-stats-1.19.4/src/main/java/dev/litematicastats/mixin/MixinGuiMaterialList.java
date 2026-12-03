@@ -63,7 +63,7 @@ public abstract class MixinGuiMaterialList extends GuiListBase<MaterialListEntry
         int y = 44;
         for (StatsTab t : StatsTab.values()) {
             String label = t.getLabel();
-            int width = this.getStringWidth(label) + 16;
+            int width = this.getStringWidth(label) + 10;
             ButtonGeneric button = new ButtonGeneric(x, y, width, 20, label, new String[0]);
             button.setEnabled(t != this.litematicastats$tab);
             this.addButton(button, (btn, mouseButton) -> this.setStatsTab(t));
@@ -90,6 +90,12 @@ public abstract class MixinGuiMaterialList extends GuiListBase<MaterialListEntry
             String summary = this.litematicastats$summary();
             this.addLabel(x, y + 6, this.getStringWidth(summary) + 4, 12, -1, summary);
         }
+
+        String settingsLabel = StringUtils.translate("litematica-stats.gui.button.settings");
+        int settingsWidth = this.getStringWidth(settingsLabel) + 12;
+        ButtonGeneric settingsButton = new ButtonGeneric(this.width - settingsWidth - 12, 14, settingsWidth, 20, settingsLabel, new String[0]);
+        this.addButton(settingsButton, (btn, mouseButton) -> fi.dy.masa.malilib.gui.GuiBase.openGui(
+                new dev.litematicastats.gui.GuiStatsConfigs((net.minecraft.client.gui.screens.Screen) (Object) this)));
     }
 
     @Unique
