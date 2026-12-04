@@ -201,7 +201,7 @@ public final class AutoFiller {
     }
 
     static boolean sameStack(ItemStack a, ItemStack b) {
-        return a.getItem() == b.getItem() && ItemStack.tagMatches(a, b);
+        return a.getItem() == b.getItem() && java.util.Objects.equals(a.getTag(), b.getTag());
     }
 
     private static boolean isSupported(AbstractContainerMenu menu) {
